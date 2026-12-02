@@ -14,6 +14,9 @@ public sealed class SimConnectTelemetrySource : ITelemetrySource
     private enum DefineId { Aircraft = 1 }
     private enum RequestId { Aircraft = 1 }
 
+    /// Maximum engines read. Only the first NUMBER OF ENGINES entries are published.
+    private const int MaxEngines = 4;
+
     // Field order must match the AddToDataDefinition calls in Setup().
     [StructLayout(LayoutKind.Sequential)]
     private struct AircraftData
@@ -25,8 +28,14 @@ public sealed class SimConnectTelemetrySource : ITelemetrySource
         public double HeadingMagDeg;
         public double AirspeedKt;
         public double VerticalSpeedFpm;
+        public double OnGround;
         public double FuelGallons;
         public double FuelCapacityGallons;
+        public double EngineCount;
+        public double FuelFlow1Gph;
+        public double FuelFlow2Gph;
+        public double FuelFlow3Gph;
+        public double FuelFlow4Gph;
     }
 
     private const int ConnectRetryMs = 2000;
@@ -114,8 +123,14 @@ public sealed class SimConnectTelemetrySource : ITelemetrySource
             Add("PLANE HEADING DEGREES MAGNETIC", "degrees", SIMCONNECT_DATATYPE.FLOAT64);
             Add("AIRSPEED INDICATED", "knots", SIMCONNECT_DATATYPE.FLOAT64);
             Add("VERTICAL SPEED", "feet per minute", SIMCONNECT_DATATYPE.FLOAT64);
+            Add("SIM ON GROUND", "bool", SIMCONNECT_DATATYPE.FLOAT64);
             Add("FUEL TOTAL QUANTITY", "gallons", SIMCONNECT_DATATYPE.FLOAT64);
             Add("FUEL TOTAL CAPACITY", "gallons", SIMCONNECT_DATATYPE.FLOAT64);
+            Add("NUMBER OF ENGINES", "number", SIMCONNECT_DATATYPE.FLOAT64);
+            for (var engine = 1; engine <= MaxEngines; engine++)
+            {
+                Add($"ENG FUEL FLOW GPH:{engine}", "gallons per hour", SIMCONNECT_DATATYPE.FLOAT64);
+            }
             sim.RegisterDataDefineStruct<AircraftData>(DefineId.Aircraft);
 
             // Visual-frame period, every 10th frame (~6 updates/s at 60 fps). Adjust if needed.
@@ -123,15 +138,26 @@ public sealed class SimConnectTelemetrySource : ITelemetrySource
                 SIMCONNECT_PERIOD.VISUAL_FRAME, SIMCONNECT_DATA_REQUEST_FLAG.DEFAULT, 0, 10, 0);
         }
 
-        private static Telemetry ToTelemetry(AircraftData d) => new(
-            Aircraft: d.Title,
-            AirspeedIasKt: d.AirspeedKt,
-            AltitudeMslFt: d.AltitudeFt,
-            HeadingMagDeg: d.HeadingMagDeg,
-            VerticalSpeedFpm: d.VerticalSpeedFpm,
-            LatitudeDeg: d.Latitude,
-            LongitudeDeg: d.Longitude,
-            FuelPercent: d.FuelCapacityGallons > 0 ? d.FuelGallons / d.FuelCapacityGallons * 100 : null);
+        private static Telemetry ToTelemetry(AircraftData d)
+        {
+            var engineCount = Math.Clamp((int)Math.Round(d.EngineCount), 0, MaxEngines);
+            var allFlows = new[] { d.FuelFlow1Gph, d.FuelFlow2Gph, d.FuelFlow3Gph, d.FuelFlow4Gph };
+            double?[] flows = allFlows.Take(engineCount).Select(f => (double?)f).ToArray();
+
+            return new(
+                Aircraft: d.Title,
+                AirspeedIasKt: d.AirspeedKt,
+                AltitudeMslFt: d.AltitudeFt,
+                HeadingMagDeg: d.HeadingMagDeg,
+                VerticalSpeedFpm: d.VerticalSpeedFpm,
+                LatitudeDeg: d.Latitude,
+                LongitudeDeg: d.Longitude,
+                FuelPercent: d.FuelCapacityGallons > 0 ? d.FuelGallons / d.FuelCapacityGallons * 100 : null,
+                OnGround: d.OnGround > 0.5,
+                FuelGallons: d.FuelGallons,
+                FuelCapacityGallons: d.FuelCapacityGallons,
+                FuelFlowGph: flows);
+        }
     }
 }
 #else

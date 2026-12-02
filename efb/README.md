@@ -4,13 +4,14 @@ A lightweight, responsive electronic flight bag starter for Microsoft Flight Sim
 
 ## Run locally
 
-From this directory, start a static web server:
+The EFB is served by the bridge (see [../bridge/README.md](../bridge/README.md)). Start it in demo mode:
 
 ```powershell
-python -m http.server 8000
+cd bridge
+dotnet run -- --demo
 ```
 
-Open [http://localhost:8000](http://localhost:8000). The app starts in demo mode and does not require the simulator or a bridge.
+Open [http://127.0.0.1:8383](http://127.0.0.1:8383). The bridge serves these files and the WebSocket on the same port, so no separate web server is needed. The app also works without a bridge, in its built-in demo data.
 
 ## MSFS 2020 telemetry connection
 
