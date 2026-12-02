@@ -5,23 +5,26 @@ using Microsoft.FlightSimulator.SimConnect;
 namespace TinyFlightBridge;
 
 /// Reads the user aircraft from MSFS 2020 through SimConnect and publishes it as telemetry.
+/// Variables are split into two groups with different refresh rates:
+///   Fast (about 6 Hz): position, attitude, speeds, on-ground state
+///   Slow (1 Hz):       title, fuel quantities, engine count and fuel flow
+/// Each fast update is published with the latest slow values merged in.
 /// When the sim is not running, it reports connected=false and retries.
 /// NOTE: written against the SimConnect managed API from the MSFS SDK; not yet tested against a live sim.
 public sealed class SimConnectTelemetrySource : ITelemetrySource
 {
     public event Action<string>? MessageReady;
 
-    private enum DefineId { Aircraft = 1 }
-    private enum RequestId { Aircraft = 1 }
+    private enum DefineId { Fast = 1, Slow = 2 }
+    private enum RequestId { Fast = 1, Slow = 2 }
 
     /// Maximum engines read. Only the first NUMBER OF ENGINES entries are published.
     private const int MaxEngines = 4;
 
-    // Field order must match the AddToDataDefinition calls in Setup().
+    /// Fast group. Field order must match the AddToDataDefinition calls in Setup().
     [StructLayout(LayoutKind.Sequential)]
-    private struct AircraftData
+    private struct FastData
     {
-        [MarshalAs(UnmanagedType.ByValTStr, SizeConst = 256)] public string Title;
         public double Latitude;
         public double Longitude;
         public double AltitudeFt;
@@ -29,6 +32,13 @@ public sealed class SimConnectTelemetrySource : ITelemetrySource
         public double AirspeedKt;
         public double VerticalSpeedFpm;
         public double OnGround;
+    }
+
+    /// Slow group. Field order must match the AddToDataDefinition calls in Setup().
+    [StructLayout(LayoutKind.Sequential)]
+    private struct SlowData
+    {
+        [MarshalAs(UnmanagedType.ByValTStr, SizeConst = 256)] public string Title;
         public double FuelGallons;
         public double FuelCapacityGallons;
         public double EngineCount;
@@ -72,11 +82,12 @@ public sealed class SimConnectTelemetrySource : ITelemetrySource
 
     private void Publish(string json) => MessageReady?.Invoke(json);
 
-    /// One connection attempt. Owns the SimConnect handle for its lifetime.
+    /// One connection attempt. Owns the SimConnect handle and the cached slow values for its lifetime.
     private sealed class Session
     {
         private readonly SimConnectTelemetrySource _owner;
         private SimConnect? _sim;
+        private SlowData _slow;
 
         public Session(SimConnectTelemetrySource owner) => _owner = owner;
 
@@ -93,9 +104,20 @@ public sealed class SimConnectTelemetrySource : ITelemetrySource
             };
             _sim.OnRecvSimobjectData += (_, data) =>
             {
-                if (data.dwRequestID != (uint)RequestId.Aircraft || data.dwData.Length == 0) return;
-                var d = (AircraftData)data.dwData[0];
-                _owner.Publish(Envelope.TelemetryMessage(ToTelemetry(d)));
+                if (data.dwData.Length == 0) return;
+
+                if (data.dwRequestID == (uint)RequestId.Slow)
+                {
+                    // Slow values only update the cache; the next fast update carries them.
+                    _slow = (SlowData)data.dwData[0];
+                    return;
+                }
+
+                if (data.dwRequestID == (uint)RequestId.Fast)
+                {
+                    var fast = (FastData)data.dwData[0];
+                    _owner.Publish(Envelope.TelemetryMessage(ToTelemetry(fast, _slow)));
+                }
             };
             _sim.OnRecvQuit += (_, _) => IsOpen = false;
             _sim.OnRecvException += (_, e) => Console.Error.WriteLine($"SimConnect exception: {e.dwException}");
@@ -113,49 +135,57 @@ public sealed class SimConnectTelemetrySource : ITelemetrySource
         private static void Setup(SimConnect sim)
         {
             const uint Unused = SimConnect.SIMCONNECT_UNUSED;
-            void Add(string name, string? unit, SIMCONNECT_DATATYPE type) =>
-                sim.AddToDataDefinition(DefineId.Aircraft, name, unit, type, 0, Unused);
 
-            Add("TITLE", null, SIMCONNECT_DATATYPE.STRING256);
-            Add("PLANE LATITUDE", "degrees", SIMCONNECT_DATATYPE.FLOAT64);
-            Add("PLANE LONGITUDE", "degrees", SIMCONNECT_DATATYPE.FLOAT64);
-            Add("PLANE ALTITUDE", "feet", SIMCONNECT_DATATYPE.FLOAT64);
-            Add("PLANE HEADING DEGREES MAGNETIC", "degrees", SIMCONNECT_DATATYPE.FLOAT64);
-            Add("AIRSPEED INDICATED", "knots", SIMCONNECT_DATATYPE.FLOAT64);
-            Add("VERTICAL SPEED", "feet per minute", SIMCONNECT_DATATYPE.FLOAT64);
-            Add("SIM ON GROUND", "bool", SIMCONNECT_DATATYPE.FLOAT64);
-            Add("FUEL TOTAL QUANTITY", "gallons", SIMCONNECT_DATATYPE.FLOAT64);
-            Add("FUEL TOTAL CAPACITY", "gallons", SIMCONNECT_DATATYPE.FLOAT64);
-            Add("NUMBER OF ENGINES", "number", SIMCONNECT_DATATYPE.FLOAT64);
+            void AddFast(string name, string? unit) =>
+                sim.AddToDataDefinition(DefineId.Fast, name, unit, SIMCONNECT_DATATYPE.FLOAT64, 0, Unused);
+            void AddSlow(string name, string? unit, SIMCONNECT_DATATYPE type = SIMCONNECT_DATATYPE.FLOAT64) =>
+                sim.AddToDataDefinition(DefineId.Slow, name, unit, type, 0, Unused);
+
+            AddFast("PLANE LATITUDE", "degrees");
+            AddFast("PLANE LONGITUDE", "degrees");
+            AddFast("PLANE ALTITUDE", "feet");
+            AddFast("PLANE HEADING DEGREES MAGNETIC", "degrees");
+            AddFast("AIRSPEED INDICATED", "knots");
+            AddFast("VERTICAL SPEED", "feet per minute");
+            AddFast("SIM ON GROUND", "bool");
+            sim.RegisterDataDefineStruct<FastData>(DefineId.Fast);
+
+            AddSlow("TITLE", null, SIMCONNECT_DATATYPE.STRING256);
+            AddSlow("FUEL TOTAL QUANTITY", "gallons");
+            AddSlow("FUEL TOTAL CAPACITY", "gallons");
+            AddSlow("NUMBER OF ENGINES", "number");
             for (var engine = 1; engine <= MaxEngines; engine++)
             {
-                Add($"ENG FUEL FLOW GPH:{engine}", "gallons per hour", SIMCONNECT_DATATYPE.FLOAT64);
+                AddSlow($"ENG FUEL FLOW GPH:{engine}", "gallons per hour");
             }
-            sim.RegisterDataDefineStruct<AircraftData>(DefineId.Aircraft);
+            sim.RegisterDataDefineStruct<SlowData>(DefineId.Slow);
 
-            // Visual-frame period, every 10th frame (~6 updates/s at 60 fps). Adjust if needed.
-            sim.RequestDataOnSimObject(RequestId.Aircraft, DefineId.Aircraft, SimConnect.SIMCONNECT_OBJECT_ID_USER,
+            // Visual-frame period, every 10th frame (about 6 Hz at 60 fps).
+            sim.RequestDataOnSimObject(RequestId.Fast, DefineId.Fast, SimConnect.SIMCONNECT_OBJECT_ID_USER,
                 SIMCONNECT_PERIOD.VISUAL_FRAME, SIMCONNECT_DATA_REQUEST_FLAG.DEFAULT, 0, 10, 0);
+            // Once per second for the slow group.
+            sim.RequestDataOnSimObject(RequestId.Slow, DefineId.Slow, SimConnect.SIMCONNECT_OBJECT_ID_USER,
+                SIMCONNECT_PERIOD.SECOND, SIMCONNECT_DATA_REQUEST_FLAG.DEFAULT, 0, 0, 0);
         }
 
-        private static Telemetry ToTelemetry(AircraftData d)
+        private static Telemetry ToTelemetry(FastData f, SlowData s)
         {
-            var engineCount = Math.Clamp((int)Math.Round(d.EngineCount), 0, MaxEngines);
-            var allFlows = new[] { d.FuelFlow1Gph, d.FuelFlow2Gph, d.FuelFlow3Gph, d.FuelFlow4Gph };
-            double?[] flows = allFlows.Take(engineCount).Select(f => (double?)f).ToArray();
+            var engineCount = Math.Clamp((int)Math.Round(s.EngineCount), 0, MaxEngines);
+            var allFlows = new[] { s.FuelFlow1Gph, s.FuelFlow2Gph, s.FuelFlow3Gph, s.FuelFlow4Gph };
+            double?[] flows = allFlows.Take(engineCount).Select(v => (double?)v).ToArray();
 
             return new(
-                Aircraft: d.Title,
-                AirspeedIasKt: d.AirspeedKt,
-                AltitudeMslFt: d.AltitudeFt,
-                HeadingMagDeg: d.HeadingMagDeg,
-                VerticalSpeedFpm: d.VerticalSpeedFpm,
-                LatitudeDeg: d.Latitude,
-                LongitudeDeg: d.Longitude,
-                FuelPercent: d.FuelCapacityGallons > 0 ? d.FuelGallons / d.FuelCapacityGallons * 100 : null,
-                OnGround: d.OnGround > 0.5,
-                FuelGallons: d.FuelGallons,
-                FuelCapacityGallons: d.FuelCapacityGallons,
+                Aircraft: s.Title,
+                AirspeedIasKt: f.AirspeedKt,
+                AltitudeMslFt: f.AltitudeFt,
+                HeadingMagDeg: f.HeadingMagDeg,
+                VerticalSpeedFpm: f.VerticalSpeedFpm,
+                LatitudeDeg: f.Latitude,
+                LongitudeDeg: f.Longitude,
+                FuelPercent: s.FuelCapacityGallons > 0 ? s.FuelGallons / s.FuelCapacityGallons * 100 : null,
+                OnGround: f.OnGround > 0.5,
+                FuelGallons: s.FuelGallons,
+                FuelCapacityGallons: s.FuelCapacityGallons,
                 FuelFlowGph: flows);
         }
     }
