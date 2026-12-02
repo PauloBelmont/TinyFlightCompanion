@@ -13,8 +13,8 @@ const demoTelemetry = {
 
 const flightPlan = {
   title: "Seattle to Portland",
-  departure: { icao: "KSEA", name: "Seattle-Tacoma Intl" },
-  destination: { icao: "KPDX", name: "Portland Intl" },
+  departure: { icao: "KSEA", name: "Seattle-Tacoma Intl", lat: 47.45, lon: -122.31 },
+  destination: { icao: "KPDX", name: "Portland Intl", lat: 45.59, lon: -122.6 },
   distance_nm: 123,
 };
 
@@ -54,6 +54,7 @@ function renderTelemetry(data) {
   setText("fuel", formatNumber(data.fuel_percent));
   renderFuel(data);
   renderEngines(data);
+  updateMapPosition(data);
 }
 
 function engineFlows(data) {
@@ -196,6 +197,86 @@ function showView(name) {
   document.querySelectorAll(".view").forEach((view) => {
     view.hidden = view.id !== `${name}-view`;
   });
+  if (name === "map") {
+    ensureMap();
+    map.invalidateSize();
+    redrawMap();
+  }
+}
+
+// --- Map (Leaflet) ---------------------------------------------------------
+
+const MAX_TRAIL_POINTS = 300;
+const MIN_TRAIL_STEP_DEG = 0.00005;
+let map = null;
+let aircraftMarker = null;
+let trailLine = null;
+let trailPoints = [];
+let currentPosition = null;
+let currentHeading = 0;
+
+function aircraftIconHtml(heading) {
+  return `<div class="aircraft-icon" style="transform: rotate(${heading}deg)">` +
+    `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2 L20 21 L12 17 L4 21 Z"/></svg></div>`;
+}
+
+function ensureMap() {
+  if (map) return;
+  if (typeof L === "undefined") {
+    setText("map-position", "Map library not loaded");
+    return;
+  }
+  map = L.map("map", { zoomControl: true, attributionControl: true }).setView([45.5, -122.4], 9);
+  L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
+    maxZoom: 18,
+    attribution: "&copy; OpenStreetMap contributors",
+  }).addTo(map);
+
+  for (const airport of [flightPlan.departure, flightPlan.destination]) {
+    L.circleMarker([airport.lat, airport.lon], { radius: 6, color: "#e8edf0", weight: 2, fillOpacity: .3 })
+      .bindTooltip(airport.icao)
+      .addTo(map);
+  }
+
+  trailLine = L.polyline([], { color: "#7fd8b0", weight: 3, opacity: .85 }).addTo(map);
+  aircraftMarker = L.marker([0, 0], {
+    icon: L.divIcon({ className: "", html: aircraftIconHtml(0), iconSize: [28, 28], iconAnchor: [14, 14] }),
+    interactive: false,
+    keyboard: false,
+  });
+}
+
+function updateMapPosition(data) {
+  const lat = data.latitude_deg;
+  const lon = data.longitude_deg;
+  if (!Number.isFinite(lat) || !Number.isFinite(lon)) return;
+
+  currentPosition = [lat, lon];
+  currentHeading = Number.isFinite(data.heading_mag_deg) ? data.heading_mag_deg : currentHeading;
+
+  const last = trailPoints[trailPoints.length - 1];
+  if (!last || Math.abs(last[0] - lat) > MIN_TRAIL_STEP_DEG || Math.abs(last[1] - lon) > MIN_TRAIL_STEP_DEG) {
+    trailPoints.push([lat, lon]);
+    if (trailPoints.length > MAX_TRAIL_POINTS) trailPoints.shift();
+  }
+
+  setText("map-position", formatCoordinates(lat, lon));
+  setText("map-trail-count", `${trailPoints.length} PTS`);
+  if (map) redrawMap();
+}
+
+function redrawMap() {
+  if (!map || !currentPosition) return;
+
+  aircraftMarker.setLatLng(currentPosition);
+  if (!map.hasLayer(aircraftMarker)) aircraftMarker.addTo(map);
+  const element = aircraftMarker.getElement()?.querySelector(".aircraft-icon");
+  if (element) element.style.transform = `rotate(${currentHeading}deg)`;
+
+  trailLine.setLatLngs(trailPoints);
+  if (!map.getBounds().contains(currentPosition)) {
+    map.panTo(currentPosition, { animate: false });
+  }
 }
 
 function validateChecklistModels(models) {

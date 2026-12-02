@@ -48,7 +48,7 @@ After starting the bridge, select **Connect to MSFS**. Send JSON messages in eit
 
 Telemetry values use knots, feet, degrees, feet per minute, decimal degrees, and percent respectively. The bridge should send `telemetry` messages as values change and a `status` message when simulator connectivity changes. Missing numeric values display as `--`.
 
-Pages are grouped by system: **Overview** (flight state), **Navigation** (flight plan), **Fuel** (remaining and total quantity, total flow, estimated endurance), **Engines** (fuel flow per engine and its share of the total), and **Checklist**. Fuel and engine values come from telemetry schema v2 (`fuel_gallons`, `fuel_capacity_gallons`, `fuel_flow_gph`). Missing values show as `--`.
+Pages are grouped by system: **Overview** (flight state), **Navigation** (flight plan), **Map** (aircraft position, heading and recent trail on OpenStreetMap, using Leaflet 1.9.4 vendored in `efb/vendor/leaflet`), **Fuel** (remaining and total quantity, total flow, estimated endurance), **Engines** (fuel flow per engine and its share of the total), and **Checklist**. Fuel and engine values come from telemetry schema v2 (`fuel_gallons`, `fuel_capacity_gallons`, `fuel_flow_gph`). Missing values show as `--`.
 
 Aircraft checklist profiles and phases are stored as JSON in `data/checklist_models.txt`. Add or edit a profile there to customize aircraft names, phases, prompts, and descriptions. The provided checklists are generic simulator templates, not verified or copied from aircraft manuals; they are not approved for real-world flight.
 

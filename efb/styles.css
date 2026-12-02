@@ -159,3 +159,9 @@ td small { margin-top: 4px; color: var(--muted); font: 10px "DM Sans", "Segoe UI
 .fuel-panel { margin-top: 14px; }
 .fuel-bar { height: 12px; margin: 18px 0 14px; overflow: hidden; border-radius: 6px; background: rgba(255, 255, 255, .08); }
 .fuel-bar span { display: block; height: 100%; width: 0; background: var(--accent); transition: width .4s ease; }
+
+/* Map page */
+.map-panel { max-width: 1000px; margin: 0 auto; }
+.map-canvas { height: 520px; margin-top: 16px; overflow: hidden; border: 1px solid var(--border); border-radius: 8px; background: #0d161d; }
+.aircraft-icon { display: flex; align-items: center; justify-content: center; width: 28px; height: 28px; color: var(--accent); transition: transform .4s ease; filter: drop-shadow(0 0 3px rgba(0, 0, 0, .8)); }
+.aircraft-icon svg { width: 28px; height: 28px; fill: currentColor; }

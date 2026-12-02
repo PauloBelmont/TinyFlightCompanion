@@ -6,6 +6,8 @@
     <meta name="theme-color" content="#101820">
     <title>Waypoint EFB</title>
     <link rel="stylesheet" href="styles.css">
+    <link rel="stylesheet" href="vendor/leaflet/leaflet.css">
+    <script src="vendor/leaflet/leaflet.js"></script>
     <script src="app.js" defer></script>
   </head>
   <body>
@@ -40,6 +42,7 @@
         <nav class="tabs" aria-label="EFB sections">
           <button class="tab active" type="button" data-view="overview" aria-selected="true">Overview</button>
           <button class="tab" type="button" data-view="navigation" aria-selected="false">Navigation</button>
+          <button class="tab" type="button" data-view="map" aria-selected="false">Map</button>
           <button class="tab" type="button" data-view="fuel" aria-selected="false">Fuel</button>
           <button class="tab" type="button" data-view="engines" aria-selected="false">Engines</button>
           <button class="tab" type="button" data-view="checklist" aria-selected="false">Checklist <span id="checklist-count" class="tab-count">0/6</span></button>
@@ -150,6 +153,20 @@
               </table>
             </div>
             <p class="panel-note">Sample flight plan for the starter EFB. Connect a SimConnect bridge to provide live aircraft telemetry.</p>
+          </article>
+        </section>
+
+        <section id="map-view" class="view" hidden>
+          <article class="panel map-panel">
+            <div class="panel-heading">
+              <div>
+                <p class="eyebrow">POSITION</p>
+                <h2 id="map-position">Waiting for position</h2>
+              </div>
+              <span id="map-trail-count" class="plan-tag">0 PTS</span>
+            </div>
+            <div id="map" class="map-canvas" role="region" aria-label="Aircraft position map"></div>
+            <p class="panel-note">Map data © OpenStreetMap contributors. Tiles require an internet connection; the aircraft position still shows without them.</p>
           </article>
         </section>
 
