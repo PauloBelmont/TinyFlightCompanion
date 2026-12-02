@@ -1,0 +1,149 @@
+[
+  {
+    "id": "cessna-172",
+    "name": "Cessna 172 Skyhawk",
+    "description": "Single-engine piston · simulator template",
+    "phases": [
+      {
+        "id": "preflight",
+        "title": "Preflight",
+        "items": [
+          { "id": "plan", "label": "Flight plan", "detail": "Review the route and in-simulator flight information." },
+          { "id": "airframe", "label": "Airframe condition", "detail": "Review the aircraft exterior and visible condition in the simulator." },
+          { "id": "fuel-oil", "label": "Fuel and oil state", "detail": "Review the aircraft's in-simulator fuel and oil information." },
+          { "id": "cabin", "label": "Cabin and restraints", "detail": "Review cabin configuration and occupant restraints." }
+        ]
+      },
+      {
+        "id": "engine-start",
+        "title": "Before engine start",
+        "items": [
+          { "id": "area", "label": "Area and parking state", "detail": "Review aircraft position and surrounding area in the simulator." },
+          { "id": "controls", "label": "Controls and instruments", "detail": "Review control movement and instrument state in the simulator." },
+          { "id": "avionics", "label": "Avionics setup", "detail": "Review radio and navigation setup for the simulated flight." }
+        ]
+      },
+      {
+        "id": "before-takeoff",
+        "title": "Before takeoff",
+        "items": [
+          { "id": "departure", "label": "Runway and departure plan", "detail": "Review runway selection and intended departure route." },
+          { "id": "engine", "label": "Engine indications", "detail": "Review available engine indications in the simulator." },
+          { "id": "configuration", "label": "Aircraft configuration", "detail": "Review aircraft configuration and cabin state." }
+        ]
+      },
+      {
+        "id": "after-landing",
+        "title": "After landing and shutdown",
+        "items": [
+          { "id": "taxi", "label": "Runway and taxi routing", "detail": "Review runway vacating and taxi routing." },
+          { "id": "parking", "label": "Parking and aircraft state", "detail": "Review parking position and aircraft state before ending the session." }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "tbm-930",
+    "name": "TBM 930",
+    "description": "Single-engine turboprop · simulator template",
+    "phases": [
+      {
+        "id": "preflight",
+        "title": "Preflight",
+        "items": [
+          { "id": "plan", "label": "Route and performance", "detail": "Review the route and simulator-provided performance information." },
+          { "id": "aircraft", "label": "Aircraft condition", "detail": "Review exterior condition and aircraft state in the simulator." },
+          { "id": "load", "label": "Fuel and payload", "detail": "Review the simulator fuel and payload configuration." },
+          { "id": "cabin", "label": "Cabin and restraints", "detail": "Review cabin configuration and occupant restraints." }
+        ]
+      },
+      {
+        "id": "power-up",
+        "title": "Power-up",
+        "items": [
+          { "id": "systems", "label": "System indications", "detail": "Review available electrical and aircraft system indications." },
+          { "id": "engine", "label": "Engine indications", "detail": "Review turbine engine indications in the simulator." },
+          { "id": "avionics", "label": "Avionics and route", "detail": "Review avionics setup and route entries." }
+        ]
+      },
+      {
+        "id": "departure",
+        "title": "Taxi and departure",
+        "items": [
+          { "id": "taxi-route", "label": "Taxi routing", "detail": "Review the airport diagram and intended taxi route." },
+          { "id": "runway", "label": "Runway and departure plan", "detail": "Review runway selection and departure setup." },
+          { "id": "aircraft-state", "label": "Aircraft state", "detail": "Review aircraft and engine indications before departure." }
+        ]
+      },
+      {
+        "id": "approach",
+        "title": "Approach and secure",
+        "items": [
+          { "id": "arrival", "label": "Arrival and approach setup", "detail": "Review arrival routing, approach selection, and avionics setup." },
+          { "id": "conditions", "label": "Simulator conditions", "detail": "Review destination weather and simulator conditions." },
+          { "id": "parking", "label": "Parking and aircraft state", "detail": "Review parking position and aircraft state before ending the session." }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "a320neo",
+    "name": "Airbus A320neo",
+    "description": "Twin-engine jet · simulator template",
+    "phases": [
+      {
+        "id": "preflight",
+        "title": "Preflight",
+        "items": [
+          { "id": "route", "label": "Route and flight plan", "detail": "Review the simulator route, departure, and arrival." },
+          { "id": "fuel-payload", "label": "Fuel and payload", "detail": "Review the simulator fuel and payload setup." },
+          { "id": "status", "label": "Aircraft status", "detail": "Review available aircraft status and system indications." },
+          { "id": "cabin", "label": "Cabin and doors", "detail": "Review cabin, door, and occupant status in the simulator." }
+        ]
+      },
+      {
+        "id": "before-pushback",
+        "title": "Before pushback",
+        "items": [
+          { "id": "ground-plan", "label": "Ground movement plan", "detail": "Review the simulator departure and ground movement plan." },
+          { "id": "avionics", "label": "Avionics and route entries", "detail": "Review avionics setup and flight plan entries." },
+          { "id": "aircraft-state", "label": "Aircraft state", "detail": "Review aircraft status before simulated ground movement." }
+        ]
+      },
+      {
+        "id": "taxi-takeoff",
+        "title": "Taxi and takeoff",
+        "items": [
+          { "id": "taxi", "label": "Taxi route", "detail": "Review the airport diagram and intended taxi route." },
+          { "id": "departure", "label": "Runway and departure", "detail": "Review runway selection and departure setup." },
+          { "id": "configuration", "label": "Aircraft configuration", "detail": "Review aircraft configuration and system indications." }
+        ]
+      },
+      {
+        "id": "cruise",
+        "title": "Cruise",
+        "items": [
+          { "id": "progress", "label": "Route progress", "detail": "Review route progress and navigation information." },
+          { "id": "systems", "label": "Aircraft systems", "detail": "Review available aircraft system indications." }
+        ]
+      },
+      {
+        "id": "approach",
+        "title": "Descent and approach",
+        "items": [
+          { "id": "arrival", "label": "Arrival and approach", "detail": "Review arrival routing and selected approach." },
+          { "id": "conditions", "label": "Destination conditions", "detail": "Review destination weather and simulator conditions." },
+          { "id": "aircraft-state", "label": "Aircraft state", "detail": "Review aircraft indications and configuration for the simulated approach." }
+        ]
+      },
+      {
+        "id": "after-landing",
+        "title": "After landing and shutdown",
+        "items": [
+          { "id": "runway", "label": "Runway and taxi routing", "detail": "Review runway vacating and taxi routing." },
+          { "id": "secure", "label": "Secure aircraft", "detail": "Review aircraft, electrical, and cabin state before ending the session." }
+        ]
+      }
+    ]
+  }
+]

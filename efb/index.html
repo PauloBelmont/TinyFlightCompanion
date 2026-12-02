@@ -1,0 +1,183 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#101820">
+    <title>Waypoint EFB</title>
+    <link rel="stylesheet" href="styles.css">
+    <script src="app.js" defer></script>
+  </head>
+  <body>
+    <div class="app-shell">
+      <header class="topbar">
+        <a class="brand" href="#" aria-label="Waypoint EFB home">
+          <span class="brand-mark" aria-hidden="true">W</span>
+          <span>WAYPOINT <span class="brand-light">EFB</span></span>
+        </a>
+        <div class="topbar-right">
+          <div class="connection" aria-live="polite">
+            <span id="connection-dot" class="status-dot"></span>
+            <span id="connection-label">DEMO DATA</span>
+          </div>
+          <button id="connection-button" class="button button-outline" type="button">Connect to MSFS</button>
+        </div>
+      </header>
+
+      <main>
+        <section class="page-heading">
+          <div>
+            <p class="eyebrow">FLIGHT DECK</p>
+            <h1>Good flight, <span id="pilot-name">Pilot</span></h1>
+            <p class="muted">Your flight at a glance.</p>
+          </div>
+          <div class="flight-badge">
+            <span class="badge-label">AIRCRAFT</span>
+            <strong id="aircraft-name">Cessna 172 Skyhawk</strong>
+          </div>
+        </section>
+
+        <nav class="tabs" aria-label="EFB sections">
+          <button class="tab active" type="button" data-view="overview" aria-selected="true">Overview</button>
+          <button class="tab" type="button" data-view="navigation" aria-selected="false">Navigation</button>
+          <button class="tab" type="button" data-view="checklist" aria-selected="false">Checklist <span id="checklist-count" class="tab-count">0/6</span></button>
+        </nav>
+
+        <section id="overview-view" class="view">
+          <div class="metrics-grid">
+            <article class="metric-card">
+              <span class="metric-label">INDICATED AIRSPEED</span>
+              <div class="metric-value"><span id="airspeed">0</span><small>KT</small></div>
+              <span class="metric-foot">IAS</span>
+            </article>
+            <article class="metric-card">
+              <span class="metric-label">ALTITUDE</span>
+              <div class="metric-value"><span id="altitude">0</span><small>FT</small></div>
+              <span class="metric-foot">MSL</span>
+            </article>
+            <article class="metric-card">
+              <span class="metric-label">HEADING</span>
+              <div class="metric-value"><span id="heading">000</span><small>°</small></div>
+              <span class="metric-foot">MAGNETIC</span>
+            </article>
+            <article class="metric-card">
+              <span class="metric-label">VERTICAL SPEED</span>
+              <div class="metric-value"><span id="vertical-speed">0</span><small>FPM</small></div>
+              <span class="metric-foot">VSI</span>
+            </article>
+          </div>
+
+          <div class="content-grid">
+            <article class="panel route-panel">
+              <div class="panel-heading">
+                <div>
+                  <p class="eyebrow">ACTIVE FLIGHT PLAN</p>
+                  <h2 id="route-title">Seattle to Portland</h2>
+                </div>
+                <button class="text-button" type="button" data-goto="navigation">View plan <span aria-hidden="true">→</span></button>
+              </div>
+              <div class="route-summary">
+                <div class="airport">
+                  <span class="airport-label">DEPARTURE</span>
+                  <strong id="departure-code">KSEA</strong>
+                  <span id="departure-name">Seattle-Tacoma Intl</span>
+                </div>
+                <div class="route-line" aria-label="Direct route">
+                  <span class="route-dot"></span><span class="route-dash"></span><span class="route-plane" aria-hidden="true">✈</span><span class="route-dash"></span><span class="route-dot destination"></span>
+                  <small id="route-distance">123 NM</small>
+                </div>
+                <div class="airport airport-right">
+                  <span class="airport-label">DESTINATION</span>
+                  <strong id="destination-code">KPDX</strong>
+                  <span id="destination-name">Portland Intl</span>
+                </div>
+              </div>
+              <div class="route-footer">
+                <span>POSITION</span>
+                <strong id="coordinates">47.45° N, 122.31° W</strong>
+                <span class="fuel-label">FUEL</span>
+                <strong><span id="fuel">78</span>%</strong>
+              </div>
+            </article>
+
+            <article class="panel conditions-panel">
+              <div class="panel-heading">
+                <div>
+                  <p class="eyebrow">FLIGHT STATUS</p>
+                  <h2>Aircraft systems</h2>
+                </div>
+                <span class="live-tag"><span class="status-dot"></span> <span id="data-mode">DEMO</span></span>
+              </div>
+              <div class="system-row">
+                <span class="system-icon" aria-hidden="true">◉</span>
+                <div><strong>Sim connection</strong><small id="sim-status">Showing sample flight data</small></div>
+                <span id="system-state" class="state-pill">STANDBY</span>
+              </div>
+              <div class="system-row">
+                <span class="system-icon" aria-hidden="true">⌖</span>
+                <div><strong>GPS position</strong><small id="gps-status">Waiting for simulator</small></div>
+                <span id="gps-state" class="state-pill">DEMO</span>
+              </div>
+              <button class="button button-primary full-button" type="button" data-goto="checklist">Open preflight checklist</button>
+            </article>
+          </div>
+        </section>
+
+        <section id="navigation-view" class="view" hidden>
+          <article class="panel navigation-panel">
+            <div class="panel-heading">
+              <div>
+                <p class="eyebrow">NAVIGATION LOG</p>
+                <h2 id="nav-route-title">Seattle to Portland</h2>
+              </div>
+              <span class="plan-tag">VFR · DEMO PLAN</span>
+            </div>
+            <div class="nav-route-banner">
+              <div><span class="airport-label">FROM</span><strong id="nav-departure">KSEA</strong><span>Seattle-Tacoma Intl</span></div>
+              <span class="banner-arrow" aria-hidden="true">→</span>
+              <div><span class="airport-label">TO</span><strong id="nav-destination">KPDX</strong><span>Portland Intl</span></div>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th>LEG</th><th>FIX</th><th>ALTITUDE</th><th>DISTANCE</th><th>STATUS</th></tr></thead>
+                <tbody>
+                  <tr><td>01</td><td><strong id="table-departure">KSEA</strong><small>Seattle-Tacoma Intl</small></td><td>—</td><td>0 NM</td><td><span class="leg-status">ORIGIN</span></td></tr>
+                  <tr><td>02</td><td><strong>Direct</strong><small>GPS navigation</small></td><td>5,500 FT</td><td id="table-distance">123 NM</td><td><span class="leg-status">ENROUTE</span></td></tr>
+                  <tr><td>03</td><td><strong id="table-destination">KPDX</strong><small>Portland Intl</small></td><td>—</td><td>0 NM</td><td><span class="leg-status destination-status">DESTINATION</span></td></tr>
+                </tbody>
+              </table>
+            </div>
+            <p class="panel-note">Sample flight plan for the starter EFB. Connect a SimConnect bridge to provide live aircraft telemetry.</p>
+          </article>
+        </section>
+
+        <section id="checklist-view" class="view" hidden>
+          <article class="panel checklist-panel">
+            <div class="panel-heading">
+              <div>
+                <p class="eyebrow">AIRCRAFT CHECKLISTS</p>
+                <h2 id="checklist-title">Choose a checklist profile</h2>
+              </div>
+              <span id="checklist-progress" class="plan-tag">0 OF 0 COMPLETE</span>
+            </div>
+            <p id="checklist-description" class="muted">Select an aircraft and flight phase to view its simulator checklist.</p>
+            <div id="checklist-controls" class="checklist-controls">
+              <label>
+                <span>AIRCRAFT PROFILE</span>
+                <select id="checklist-aircraft"></select>
+              </label>
+              <label>
+                <span>FLIGHT PHASE</span>
+                <select id="checklist-phase"></select>
+              </label>
+            </div>
+            <p id="checklist-error" class="checklist-error" role="alert" hidden></p>
+            <div id="checklist-items" class="checklist-items" aria-live="polite"></div>
+            <p class="checklist-disclaimer">Simulator templates only; not approved for real-world flight. Verify and customize against the aircraft's current manuals.</p>
+          </article>
+        </section>
+      </main>
+      <footer class="footer"><span>WAYPOINT EFB</span><span>MSFS 2020 · STARTER BUILD</span></footer>
+    </div>
+  </body>
+</html>
