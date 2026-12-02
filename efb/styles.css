@@ -153,3 +153,9 @@ td small { margin-top: 4px; color: var(--muted); font: 10px "DM Sans", "Segoe UI
   .checklist-controls { grid-template-columns: 1fr; }
   .footer { font-size: 8px; }
 }
+
+/* Fuel and engines pages */
+.fuel-panel, .engines-panel { max-width: 900px; margin: 0 auto; }
+.fuel-panel { margin-top: 14px; }
+.fuel-bar { height: 12px; margin: 18px 0 14px; overflow: hidden; border-radius: 6px; background: rgba(255, 255, 255, .08); }
+.fuel-bar span { display: block; height: 100%; width: 0; background: var(--accent); transition: width .4s ease; }

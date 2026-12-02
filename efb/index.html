@@ -40,6 +40,8 @@
         <nav class="tabs" aria-label="EFB sections">
           <button class="tab active" type="button" data-view="overview" aria-selected="true">Overview</button>
           <button class="tab" type="button" data-view="navigation" aria-selected="false">Navigation</button>
+          <button class="tab" type="button" data-view="fuel" aria-selected="false">Fuel</button>
+          <button class="tab" type="button" data-view="engines" aria-selected="false">Engines</button>
           <button class="tab" type="button" data-view="checklist" aria-selected="false">Checklist <span id="checklist-count" class="tab-count">0/6</span></button>
         </nav>
 
@@ -148,6 +150,60 @@
               </table>
             </div>
             <p class="panel-note">Sample flight plan for the starter EFB. Connect a SimConnect bridge to provide live aircraft telemetry.</p>
+          </article>
+        </section>
+
+        <section id="fuel-view" class="view" hidden>
+          <div class="metrics-grid">
+            <article class="metric-card">
+              <span class="metric-label">FUEL REMAINING</span>
+              <div class="metric-value"><span id="fuel-gallons">--</span><small>GAL</small></div>
+              <span class="metric-foot">TOTAL QUANTITY</span>
+            </article>
+            <article class="metric-card">
+              <span class="metric-label">CAPACITY</span>
+              <div class="metric-value"><span id="fuel-capacity">--</span><small>GAL</small></div>
+              <span class="metric-foot">TOTAL CAPACITY</span>
+            </article>
+            <article class="metric-card">
+              <span class="metric-label">TOTAL FLOW</span>
+              <div class="metric-value"><span id="fuel-flow">--</span><small>GPH</small></div>
+              <span class="metric-foot">ALL ENGINES</span>
+            </article>
+            <article class="metric-card">
+              <span class="metric-label">ENDURANCE</span>
+              <div class="metric-value"><span id="fuel-endurance">--</span></div>
+              <span class="metric-foot">AT CURRENT FLOW</span>
+            </article>
+          </div>
+          <article class="panel fuel-panel">
+            <div class="panel-heading">
+              <div>
+                <p class="eyebrow">FUEL STATE</p>
+                <h2 id="fuel-percent-label">--% remaining</h2>
+              </div>
+            </div>
+            <div class="fuel-bar" aria-hidden="true"><span id="fuel-bar-fill"></span></div>
+            <p class="panel-note">Endurance is estimated from the current total flow and may change with power settings.</p>
+          </article>
+        </section>
+
+        <section id="engines-view" class="view" hidden>
+          <article class="panel engines-panel">
+            <div class="panel-heading">
+              <div>
+                <p class="eyebrow">ENGINES</p>
+                <h2 id="engine-count-label">No engine data</h2>
+              </div>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr><td>ENGINE</td><td>FUEL FLOW</td><td>SHARE</td></tr>
+                </thead>
+                <tbody id="engines-body"></tbody>
+              </table>
+            </div>
           </article>
         </section>
 

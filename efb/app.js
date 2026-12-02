@@ -52,6 +52,63 @@ function renderTelemetry(data) {
   setText("vertical-speed", formatNumber(data.vertical_speed_fpm));
   setText("coordinates", formatCoordinates(data.latitude_deg, data.longitude_deg));
   setText("fuel", formatNumber(data.fuel_percent));
+  renderFuel(data);
+  renderEngines(data);
+}
+
+function engineFlows(data) {
+  return Array.isArray(data.fuel_flow_gph)
+    ? data.fuel_flow_gph.map((value) => (Number.isFinite(value) ? value : null))
+    : [];
+}
+
+function formatEndurance(hours) {
+  if (!Number.isFinite(hours) || hours < 0) return "--";
+  const totalMinutes = Math.round(hours * 60);
+  return `${Math.floor(totalMinutes / 60)}h ${String(totalMinutes % 60).padStart(2, "0")}m`;
+}
+
+function renderFuel(data) {
+  const gallons = Number.isFinite(data.fuel_gallons) ? data.fuel_gallons : null;
+  const capacity = Number.isFinite(data.fuel_capacity_gallons) ? data.fuel_capacity_gallons : null;
+  const flows = engineFlows(data).filter((value) => value !== null);
+  const totalFlow = flows.length > 0 ? flows.reduce((sum, value) => sum + value, 0) : null;
+
+  setText("fuel-gallons", formatNumber(gallons, 1));
+  setText("fuel-capacity", formatNumber(capacity, 1));
+  setText("fuel-flow", formatNumber(totalFlow, 1));
+  setText("fuel-endurance", totalFlow !== null && totalFlow > 0.1 && gallons !== null
+    ? formatEndurance(gallons / totalFlow)
+    : "--");
+
+  const percent = Number.isFinite(data.fuel_percent) ? Math.min(100, Math.max(0, data.fuel_percent)) : null;
+  setText("fuel-percent-label", percent === null ? "--% remaining" : `${Math.round(percent)}% remaining`);
+  document.getElementById("fuel-bar-fill").style.width = percent === null ? "0%" : `${percent}%`;
+}
+
+function renderEngines(data) {
+  const flows = engineFlows(data);
+  const total = flows.reduce((sum, value) => sum + (value ?? 0), 0);
+  const body = document.getElementById("engines-body");
+  body.replaceChildren();
+
+  if (flows.length === 0) {
+    setText("engine-count-label", "No engine data");
+    const row = body.insertRow();
+    row.insertCell().textContent = "--";
+    row.insertCell().textContent = "--";
+    row.insertCell().textContent = "--";
+    return;
+  }
+
+  setText("engine-count-label", `${flows.length} ${flows.length === 1 ? "engine" : "engines"}`);
+  flows.forEach((flow, index) => {
+    const row = body.insertRow();
+    row.insertCell().textContent = `#${index + 1}`;
+    row.insertCell().textContent = flow === null ? "--" : `${formatNumber(flow, 1)} GPH`;
+    const share = flow === null || total <= 0 ? null : (flow / total) * 100;
+    row.insertCell().textContent = share === null ? "--" : `${Math.round(share)}%`;
+  });
 }
 
 function renderFlightPlan() {
