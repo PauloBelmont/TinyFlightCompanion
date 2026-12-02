@@ -1,0 +1,33 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net8.0-windows</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <RootNamespace>TinyFlightBridge</RootNamespace>
+    <AssemblyName>TinyFlightBridge</AssemblyName>
+  </PropertyGroup>
+
+  <!--
+    SimConnect is optional. Without it the bridge builds and runs with the demo flag only.
+    To enable live MSFS data, pass the path to the managed SimConnect assembly from the MSFS SDK:
+      dotnet build -p:SimConnectDll="C:\MSFS SDK\SimConnect SDK\lib\managed\Microsoft.FlightSimulator.SimConnect.dll"
+    The SDK location may differ on your machine; verify it.
+  -->
+  <PropertyGroup>
+    <SimConnectDll Condition="'$(SimConnectDll)' == ''"></SimConnectDll>
+  </PropertyGroup>
+
+  <PropertyGroup Condition="'$(SimConnectDll)' != '' And Exists('$(SimConnectDll)')">
+    <DefineConstants>$(DefineConstants);SIMCONNECT</DefineConstants>
+  </PropertyGroup>
+
+  <ItemGroup Condition="'$(SimConnectDll)' != '' And Exists('$(SimConnectDll)')">
+    <Reference Include="Microsoft.FlightSimulator.SimConnect">
+      <HintPath>$(SimConnectDll)</HintPath>
+      <Private>true</Private>
+    </Reference>
+  </ItemGroup>
+
+</Project>
